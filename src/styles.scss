@@ -6,7 +6,7 @@
 }
 
 
-.selected-obj {
-  stroke: red;
-  stroke-width: 1;
+svg .selected-obj {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }

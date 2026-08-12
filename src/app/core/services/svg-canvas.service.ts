@@ -48,7 +48,6 @@ export class SvgCanvasService {
   }
 
   selectAt(target: EventTarget | null): void {
-    debugger
     if (!(target instanceof Element) || !this.rootSvg?.contains(target)) {
       this.clearSelection();
       return;
@@ -62,16 +61,16 @@ export class SvgCanvasService {
   }
 
   setSelectedElement(element: Element | null) {
+    this.clearSelection();
     this.selectedElement.set(element);
     element?.classList.add('selected-obj');
   }
   clearSelection() {
-    this.selectedElement()?.classList.remove('selected-objs');
+    this.selectedElement()?.classList.remove('selected-obj');
     this.selectedElement.set(null);
   }
 
   private resolveSelectableElement(el: Element): Element | null {
-
     if (el instanceof SVGSVGElement) return null;
     if (el.closest('defs')) return null;
     // 1) Device-bound element or its group
