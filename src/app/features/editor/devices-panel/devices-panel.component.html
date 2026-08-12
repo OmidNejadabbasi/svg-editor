@@ -1,15 +1,24 @@
 <div class="flex flex-col h-full p-2">
   <div class="shadow pb-1">
-    <input #searchInput z-input placeholder="Search devices" class="w-full" />
+    <input
+      z-input
+      placeholder="Search devices"
+      class="w-full"
+      (input)="onSearchInput($event)"
+    />
   </div>
   <div class="h-0 flex-1 overflow-y-auto">
     @for (device of devices(); track device.id) {
       @let bg = deviceTypeColorMap.get(device.type);
-      <div class="border rounded-md p-2 m-2" [ngClass]="bg" >
+      <div
+        class="device-item border rounded-md p-2 m-2 cursor-pointer"
+        [ngClass]="bg"
+        [class.device-item--selected]="isDeviceSelected(device)"
+        (click)="selectDevice(device)"
+      >
         <div class="flex items-center justify-between">
-
           <h5>{{ device.name }}</h5>
-          <p class="text-gray-500 italic">{{ device.vendor }}V</p>
+          <p class="text-gray-500 italic">{{ device.vendor }}</p>
         </div>
         <p class="text-gray-500">{{ device.type }}</p>
       </div>

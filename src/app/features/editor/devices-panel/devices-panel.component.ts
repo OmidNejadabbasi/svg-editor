@@ -1,15 +1,18 @@
+import { NgClass } from '@angular/common';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  Component,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  ViewChild,
-} from '@angular/core';
-import { DevicesApiService } from '../../../core/services/devices-api.service';
-import { CommonModule, NgClass } from '@angular/common';
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  of,
+  Subject,
+  switchMap,
+} from 'rxjs';
 import { Device } from '../../../core/models/Device';
-import { debounceTime, fromEvent, switchMap } from 'rxjs';
+import { DevicesApiService } from '../../../core/services/devices-api.service';
+import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
+import { normalizeDeviceId } from '../../../core/utils/normalize-device-id';
 import { ZardInputComponent } from '../../../shared/components/input';
 
 @Component({
@@ -25,27 +28,50 @@ export class DevicesPanelComponent {
     ['motor', 'bg-orange-200'],
     ['tank', 'bg-red-200'],
     ['compressor', 'bg-rose-200'],
+    ['fan', 'bg-green-200'],
   ]);
 
-  @ViewChild('searchInput', { read: ElementRef })
-  searchInput!: ElementRef<HTMLInputElement>;
   private readonly devicesApi = inject(DevicesApiService);
+  private readonly svgCanvas = inject(SvgCanvasService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly searchTerm$ = new Subject<string>();
 
   devices = signal<Device[]>([]);
+  selectedDeviceId = signal<string | null>(null);
 
-  ngAfterViewInit(): void {
-    fromEvent(this.searchInput.nativeElement, 'input')
+  constructor() {
+    this.searchTerm$
       .pipe(
         debounceTime(300),
-        switchMap(() =>
-          this.devicesApi.searchDevices(this.searchInput.nativeElement.value),
+        distinctUntilChanged(),
+        switchMap((query) =>
+          this.devicesApi.searchDevices(query).pipe(
+            catchError(() => of({ data: [] as Device[] })),
+          ),
         ),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((devices) => {
-        this.devices.set(devices.data);
+      .subscribe((response) => {
+        this.devices.set(response.data);
       });
-    this.devicesApi.searchDevices('').subscribe((devices) => {
-      this.devices.set(devices.data);
-    });
+
+    this.searchTerm$.next('');
+  }
+
+  onSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.searchTerm$.next(value);
+  }
+
+  selectDevice(device: Device): void {
+    this.selectedDeviceId.set(device.id);
+    this.svgCanvas.highlightByDeviceId(device.id);
+  }
+
+  isDeviceSelected(device: Device): boolean {
+    return (
+      normalizeDeviceId(this.selectedDeviceId()) ===
+      normalizeDeviceId(device.id)
+    );
   }
 }

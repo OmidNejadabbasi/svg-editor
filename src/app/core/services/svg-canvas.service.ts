@@ -1,4 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { SvgDeviceBinding } from '../models/svg-device-binding';
+import { normalizeDeviceId } from '../utils/normalize-device-id';
 
 const DEFAULT_SVG_PATH = 'assets/plant.svg';
 
@@ -7,6 +9,9 @@ export class SvgCanvasService {
   readonly loaded = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly selectedElement = signal<Element | null>(null);
+  readonly highlightedDeviceId = signal<string | null>(null);
+  readonly boundDevices = signal<SvgDeviceBinding[]>([]);
+
   readonly selectedAttributes = computed(() => {
     const el = this.selectedElement();
     if (!el) return [];
@@ -17,6 +22,7 @@ export class SvgCanvasService {
   });
 
   private rootSvg: SVGSVGElement | null = null;
+  private readonly deviceElementIndex = new Map<string, Element[]>();
 
   get svgRoot(): SVGSVGElement | null {
     return this.rootSvg;
@@ -32,6 +38,7 @@ export class SvgCanvasService {
 
   async loadSvgText(svgText: string, host: HTMLElement): Promise<void> {
     this.loadError.set(null);
+    this.resetCanvasState();
 
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     const parseError = doc.querySelector('parsererror');
@@ -52,7 +59,16 @@ export class SvgCanvasService {
 
     host.replaceChildren(svg);
     this.rootSvg = svg;
+    this.indexDeviceElements();
     this.loaded.set(true);
+  }
+
+  getElementsByDeviceId(deviceId: string): readonly Element[] {
+    return this.deviceElementIndex.get(normalizeDeviceId(deviceId)) ?? [];
+  }
+
+  hasElementForDevice(deviceId: string): boolean {
+    return this.getElementsByDeviceId(deviceId).length > 0;
   }
 
   selectAt(target: EventTarget | null): void {
@@ -73,29 +89,92 @@ export class SvgCanvasService {
     this.selectedElement.set(element);
     element?.classList.add('selected-obj');
   }
+
   clearSelection() {
     this.selectedElement()?.classList.remove('selected-obj');
     this.selectedElement.set(null);
   }
 
+  highlightByDeviceId(deviceId: string): void {
+    this.clearDeviceHighlight();
+
+    const normalizedId = normalizeDeviceId(deviceId);
+
+    const elements = this.getElementsByDeviceId(deviceId);
+    if (elements.length === 0) {
+      return;
+    }
+
+    this.highlightedDeviceId.set(normalizedId);
+    for (const element of elements) {
+      element.classList.add('highlighted-obj');
+    }
+  }
+
+  clearDeviceHighlight(): void {
+    for (const elements of this.deviceElementIndex.values()) {
+      for (const element of elements) {
+        element.classList.remove('highlighted-obj');
+      }
+    }
+    this.highlightedDeviceId.set(null);
+  }
+
+  private indexDeviceElements(): void {
+    this.deviceElementIndex.clear();
+
+    if (!this.rootSvg) {
+      this.boundDevices.set([]);
+      return;
+    }
+
+    const bindings: SvgDeviceBinding[] = [];
+
+    this.rootSvg.querySelectorAll('[data-device-id]').forEach((element) => {
+      const deviceId = element.getAttribute('data-device-id');
+      if (!deviceId?.trim()) {
+        return;
+      }
+
+      const normalizedId = normalizeDeviceId(deviceId);
+      const existing = this.deviceElementIndex.get(normalizedId) ?? [];
+      existing.push(element);
+      this.deviceElementIndex.set(normalizedId, existing);
+
+      bindings.push({ deviceId, normalizedId, element });
+    });
+
+    this.boundDevices.set(bindings);
+  }
+
+  private resetCanvasState(): void {
+    this.clearSelection();
+    this.clearDeviceHighlight();
+    this.deviceElementIndex.clear();
+    this.boundDevices.set([]);
+    this.rootSvg = null;
+    this.loaded.set(false);
+  }
+
   private resolveSelectableElement(el: Element): Element | null {
     if (el instanceof SVGSVGElement) return null;
     if (el.closest('defs')) return null;
-    // 1) Device-bound element or its group
+
     const deviceEl = el.closest('[data-device-id]');
     if (deviceEl && this.rootSvg!.contains(deviceEl)) {
       return deviceEl;
     }
-    // 2) Named group (pump-1, tank-1, etc.)
+
     const namedGroup = el.closest('g[id]');
     if (namedGroup && this.rootSvg!.contains(namedGroup)) {
       return namedGroup;
     }
-    // 3) The actual shape clicked
+
     if (el instanceof SVGGraphicsElement) {
       if (this.isBackground(el)) return null;
       return el;
     }
+
     return null;
   }
 
