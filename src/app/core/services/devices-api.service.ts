@@ -9,8 +9,8 @@ export class DevicesApiService {
   private readonly http = inject(HttpClient);
 
   searchDevices(query: string, _page: number = 1, _per_page: number = 10) {
-    return this.http.get<Device[]>(`/api/devices/name:contains=${query}`, {
-      params: { _page, _per_page },
+    return this.http.get<{ data: Device[] }>(`/api/devices`, {
+      params: { _page, _per_page, "name:contains": query },
     });
   }
 }
