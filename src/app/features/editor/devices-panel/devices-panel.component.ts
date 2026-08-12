@@ -14,10 +14,12 @@ import { DevicesApiService } from '../../../core/services/devices-api.service';
 import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
 import { normalizeDeviceId } from '../../../core/utils/normalize-device-id';
 import { ZardInputComponent } from '../../../shared/components/input';
+import { RecentDevicesService } from '../../../core/services/recent-devices.service';
+import { ChipComponent } from '../../../shared/components/chip';
 
 @Component({
   selector: 'app-devices-panel',
-  imports: [ZardInputComponent, NgClass],
+  imports: [ZardInputComponent, NgClass, ChipComponent],
   templateUrl: './devices-panel.component.html',
   styleUrl: './devices-panel.component.scss',
 })
@@ -35,6 +37,9 @@ export class DevicesPanelComponent {
   private readonly svgCanvas = inject(SvgCanvasService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchTerm$ = new Subject<string>();
+
+  recentDevicesService = inject(RecentDevicesService);
+  recentDevices = this.recentDevicesService.recentDevices$;
 
   devices = signal<Device[]>([]);
   selectedDeviceId = signal<string | null>(null);
@@ -66,6 +71,7 @@ export class DevicesPanelComponent {
   selectDevice(device: Device): void {
     this.selectedDeviceId.set(device.id);
     this.svgCanvas.highlightByDeviceId(device.id);
+    this.recentDevicesService.addDevice(device);
   }
 
   isDeviceSelected(device: Device): boolean {
@@ -73,5 +79,16 @@ export class DevicesPanelComponent {
       normalizeDeviceId(this.selectedDeviceId()) ===
       normalizeDeviceId(device.id)
     );
+  }
+
+  onDismissRecentDevice(event: Event, device: Device): void {
+
+    event.stopPropagation();
+    this.recentDevicesService.removeDevice(device);
+  }
+
+  clickChip(device: Device): void {
+    console.log("Chip selected", device);
+
   }
 }

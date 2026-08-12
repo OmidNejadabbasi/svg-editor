@@ -1,11 +1,21 @@
 <div class="flex flex-col h-full p-2">
-  <div class="shadow pb-1">
+  <div class="pb-1">
     <input
       z-input
       placeholder="Search devices"
       class="w-full"
       (input)="onSearchInput($event)"
     />
+    <div class="flex flex-wrap gap-2 my-2">
+      @for (device of recentDevices(); track device.id) {
+        <app-chip
+          [label]="device.name"
+          [removable]="true"
+          (dismissed)="onDismissRecentDevice($event, device)"
+          (clicked)="clickChip(device)"
+        ></app-chip>
+      }
+    </div>
   </div>
   <div class="h-0 flex-1 overflow-y-auto">
     @for (device of devices(); track device.id) {
