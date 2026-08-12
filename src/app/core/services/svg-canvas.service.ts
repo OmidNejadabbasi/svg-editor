@@ -6,6 +6,7 @@ const DEFAULT_SVG_PATH = 'assets/plant.svg';
 export class SvgCanvasService {
   readonly loaded = signal(false);
   readonly loadError = signal<string | null>(null);
+  readonly selectedElement = signal<Element | null>(null);
 
   private rootSvg: SVGSVGElement | null = null;
 
@@ -44,5 +45,58 @@ export class SvgCanvasService {
     host.replaceChildren(svg);
     this.rootSvg = svg;
     this.loaded.set(true);
+  }
+
+  selectAt(target: EventTarget | null): void {
+    debugger
+    if (!(target instanceof Element) || !this.rootSvg?.contains(target)) {
+      this.clearSelection();
+      return;
+    }
+    const element = this.resolveSelectableElement(target);
+    if (!element) {
+      this.clearSelection();
+      return;
+    }
+    this.setSelectedElement(element);
+  }
+
+  setSelectedElement(element: Element | null) {
+    this.selectedElement.set(element);
+    element?.classList.add('selected-obj');
+  }
+  clearSelection() {
+    this.selectedElement()?.classList.remove('selected-objs');
+    this.selectedElement.set(null);
+  }
+
+  private resolveSelectableElement(el: Element): Element | null {
+
+    if (el instanceof SVGSVGElement) return null;
+    if (el.closest('defs')) return null;
+    // 1) Device-bound element or its group
+    const deviceEl = el.closest('[data-device-id]');
+    if (deviceEl && this.rootSvg!.contains(deviceEl)) {
+      return deviceEl;
+    }
+    // 2) Named group (pump-1, tank-1, etc.)
+    const namedGroup = el.closest('g[id]');
+    if (namedGroup && this.rootSvg!.contains(namedGroup)) {
+      return namedGroup;
+    }
+    // 3) The actual shape clicked
+    if (el instanceof SVGGraphicsElement) {
+      if (this.isBackground(el)) return null;
+      return el;
+    }
+    return null;
+  }
+
+  private isBackground(el: Element): boolean {
+    return (
+      el.tagName === 'rect' &&
+      el.getAttribute('width') === '900' &&
+      el.getAttribute('height') === '520'
+    );
   }
 }

@@ -35,4 +35,10 @@ export class SvgCanvasComponent implements AfterViewInit {
       this.svgCanvas.loaded.set(false);
     }
   }
+
+  onCanvasClick(event:MouseEvent): void {
+    //todo
+    if (!this.loaded()) return;
+    this.svgCanvas.selectAt(event.target);
+  }
 }

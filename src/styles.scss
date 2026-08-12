@@ -4,3 +4,9 @@
 .absolute-center {
   @apply absolute top-0 left-0 w-full h-full flex items-center justify-center;
 }
+
+
+.selected-obj {
+  stroke: red;
+  stroke-width: 1;
+}

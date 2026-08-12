@@ -10,6 +10,7 @@
   <div
     #canvasHost
     class="h-full w-full"
+    (click)="onCanvasClick($event)"
     [class.svg-canvas--hidden]="!loaded()"
   ></div>
 </div>
