@@ -88,7 +88,6 @@ export class DevicesPanelComponent {
   }
 
   clickChip(device: Device): void {
-    console.log("Chip selected", device);
-
+    this.selectDevice(device);
   }
 }
