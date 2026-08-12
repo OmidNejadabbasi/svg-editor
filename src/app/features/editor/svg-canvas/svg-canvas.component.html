@@ -1,0 +1,15 @@
+<div class="">
+  @if (loadError()) {
+    <p class="absolute-center text-red-500" role="alert">
+      {{ loadError() }}
+    </p>
+  } @else if (!loaded()) {
+    <p class="absolute-center">Loading drawing…</p>
+  }
+
+  <div
+    #canvasHost
+    class="h-full w-full"
+    [class.svg-canvas--hidden]="!loaded()"
+  ></div>
+</div>

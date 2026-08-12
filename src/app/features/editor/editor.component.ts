@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
+import { SvgCanvasComponent } from './svg-canvas/svg-canvas.component';
 
 @Component({
   selector: 'app-editor',
-  imports: [],
+  imports: [SvgCanvasComponent],
   templateUrl: './editor.component.html',
-  styleUrl: './editor.component.scss'
+  styleUrl: './editor.component.scss',
 })
-export class EditorComponent {
-
-}
+export class EditorComponent {}

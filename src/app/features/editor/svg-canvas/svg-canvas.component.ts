@@ -1,0 +1,38 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
+
+@Component({
+  selector: 'app-svg-canvas',
+  imports: [],
+  templateUrl: './svg-canvas.component.html',
+  styleUrl: './svg-canvas.component.scss',
+})
+export class SvgCanvasComponent implements AfterViewInit {
+  private readonly svgCanvas = inject(SvgCanvasService);
+
+  @ViewChild('canvasHost', { static: true }) canvasHost!: ElementRef<HTMLElement>;
+
+  readonly loaded = this.svgCanvas.loaded;
+  readonly loadError = this.svgCanvas.loadError;
+
+  ngAfterViewInit(): void {
+    void this.loadDefaultSvg();
+  }
+
+  private async loadDefaultSvg(): Promise<void> {
+    try {
+      await this.svgCanvas.loadDefault(this.canvasHost.nativeElement);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Failed to load plant.svg';
+      this.svgCanvas.loadError.set(message);
+      this.svgCanvas.loaded.set(false);
+    }
+  }
+}
