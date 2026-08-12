@@ -1,10 +1,19 @@
-<div class="h-full flex justify-stretch">
-  <div class="flex-3">
-    <div class="bg-white p-4 rounded-lg">
-      <app-inspector></app-inspector>
+<z-resizable class="h-full">
+  <z-resizable-panel zDefaultSize="25">
+    <z-resizable zLayout="vertical">
+      <z-resizable-panel>
+        <app-devices-panel></app-devices-panel>
+      </z-resizable-panel>
+      <z-resizable-handle></z-resizable-handle>
+      <z-resizable-panel>
+        <app-inspector></app-inspector>
+      </z-resizable-panel>
+    </z-resizable>
+  </z-resizable-panel>
+  <z-resizable-handle></z-resizable-handle>
+  <z-resizable-panel zDefaultSize="75">
+    <div>
+      <app-svg-canvas></app-svg-canvas>
     </div>
-  </div>
-  <div class="flex-9">
-    <app-svg-canvas></app-svg-canvas>
-  </div>
-</div>
+  </z-resizable-panel>
+</z-resizable>

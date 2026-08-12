@@ -151,3 +151,8 @@
   border-radius: 5px;
   background: var(--muted);
 }
+
+svg .selected-obj {
+  outline: 1px solid #eb2525;
+  outline-offset: 2px;
+}
