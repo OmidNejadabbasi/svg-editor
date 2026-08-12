@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 const DEFAULT_SVG_PATH = 'assets/plant.svg';
 
@@ -7,6 +7,14 @@ export class SvgCanvasService {
   readonly loaded = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly selectedElement = signal<Element | null>(null);
+  readonly selectedAttributes = computed(() => {
+    const el = this.selectedElement();
+    if (!el) return [];
+    return Array.from(el.attributes).map((attr) => ({
+      name: attr.name,
+      value: attr.value,
+    }));
+  });
 
   private rootSvg: SVGSVGElement | null = null;
 

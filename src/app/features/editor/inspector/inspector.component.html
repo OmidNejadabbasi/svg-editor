@@ -1,0 +1,12 @@
+@if (selectedElementAttributes().length > 0) {
+  <div>
+    <h2>Properties</h2>
+    <ul>
+      @for (attr of selectedElementAttributes(); track attr.name) {
+        <li>{{ attr.name }}: {{ attr.value }}</li>
+      }
+    </ul>
+  </div>
+} @else {
+  <h1>No element is selected</h1>
+}
