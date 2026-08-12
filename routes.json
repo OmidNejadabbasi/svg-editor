@@ -1,0 +1,4 @@
+{
+  "/api/devices/search": "/devices",
+  "/api/devices/:id": "/devices/:id"
+}
