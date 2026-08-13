@@ -71,10 +71,28 @@ export class DevicesPanelComponent {
   }
 
   selectDevice(device: Device): void {
-    if (this.preview.previewMode()) return;
+    if (this.isDeviceSelected(device)) {
+      this.selectedDeviceId.set(null);
+      return;
+    }
+
     this.selectedDeviceId.set(device.id);
+
+    if (this.preview.previewMode()) {
+      return;
+    }
+
     this.svgCanvas.highlightByDeviceId(device.id);
     this.recentDevicesService.addDevice(device);
+  }
+
+  hasOnDrawing(device: Device): boolean {
+    return this.svgCanvas.hasElementForDevice(device.id);
+  }
+
+  display(value: string | null | undefined, fallback = '—'): string {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : fallback;
   }
 
   isDeviceSelected(device: Device): boolean {

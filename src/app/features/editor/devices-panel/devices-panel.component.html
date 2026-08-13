@@ -9,7 +9,7 @@
     <div class="flex flex-wrap gap-2 my-2">
       @for (device of recentDevices(); track device.id) {
         <app-chip
-          [label]="device.name"
+          [label]="display(device.name, device.code)"
           [removable]="true"
           (dismissed)="onDismissRecentDevice($event, device)"
           (clicked)="clickChip(device)"
@@ -17,20 +17,56 @@
       }
     </div>
   </div>
+
   <div class="h-0 flex-1 overflow-y-auto">
     @for (device of devices(); track device.id) {
       @let bg = deviceTypeColorMap.get(device.type);
+      @let expanded = isDeviceSelected(device);
+
       <div
         class="device-item border rounded-md p-2 m-2 cursor-pointer"
         [ngClass]="bg"
-        [class.device-item--selected]="isDeviceSelected(device)"
+        [class.device-item--selected]="expanded"
         (click)="selectDevice(device)"
       >
-        <div class="flex items-center justify-between">
-          <h5>{{ device.name }}</h5>
-          <p class="text-gray-500 italic">{{ device.vendor }}</p>
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="font-medium truncate">{{ display(device.name, device.code) }}</h5>
+          <span class="text-xs text-gray-500 shrink-0">{{ expanded ? '▾' : '▸' }}</span>
         </div>
-        <p class="text-gray-500">{{ device.type }}</p>
+
+        <div class="flex items-center justify-between text-sm text-gray-600">
+          <span>{{ display(device.type) }}</span>
+          <span class="italic truncate">{{ display(device.vendor) }}</span>
+        </div>
+
+        @if (expanded) {
+          <dl class="mt-2 space-y-1 border-t border-black/10 pt-2 text-sm">
+            <div class="flex justify-between gap-2">
+              <dt class="text-gray-500">ID</dt>
+              <dd class="text-right">{{ device.id }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-gray-500">Code</dt>
+              <dd class="text-right">{{ display(device.code) }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-gray-500">Area</dt>
+              <dd class="text-right">{{ display(device.area) }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-gray-500">Status</dt>
+              <dd class="text-right capitalize">{{ display(device.status, 'unknown') }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-gray-500">Last seen</dt>
+              <dd class="text-right">{{ display(device.lastSeen) }}</dd>
+            </div>
+          </dl>
+
+          @if (!hasOnDrawing(device)) {
+            <p class="mt-2 text-xs text-amber-700">Not shown on drawing</p>
+          }
+        }
       </div>
     }
   </div>
