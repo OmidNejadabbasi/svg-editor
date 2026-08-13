@@ -1,19 +1,32 @@
-<z-resizable class="h-full">
-  <z-resizable-panel zDefaultSize="25">
-    <z-resizable zLayout="vertical">
-      <z-resizable-panel>
-        <app-devices-panel></app-devices-panel>
-      </z-resizable-panel>
-      <z-resizable-handle></z-resizable-handle>
-      <z-resizable-panel>
-        <app-inspector></app-inspector>
-      </z-resizable-panel>
-    </z-resizable>
-  </z-resizable-panel>
-  <z-resizable-handle></z-resizable-handle>
-  <z-resizable-panel zDefaultSize="75">
-    <div>
+<div class="flex h-full flex-col">
+  <div class="flex items-center gap-3 border-b px-3 py-2">
+    <button
+      z-button
+      [zType]="previewMode() ? 'default' : 'outline'"
+      (click)="togglePreviewMode()"
+    >
+      {{ previewMode() ? 'Exit preview' : 'Preview mode' }}
+    </button>
+    @if (previewMode()) {
+      <span class="text-sm text-gray-500">Editing disabled · refreshes every 5s</span>
+    }
+  </div>
+
+  <z-resizable class="min-h-0 flex-1">
+    <z-resizable-panel zDefaultSize="25">
+      <z-resizable zLayout="vertical">
+        <z-resizable-panel>
+          <app-devices-panel></app-devices-panel>
+        </z-resizable-panel>
+        <z-resizable-handle></z-resizable-handle>
+        <z-resizable-panel>
+          <app-inspector></app-inspector>
+        </z-resizable-panel>
+      </z-resizable>
+    </z-resizable-panel>
+    <z-resizable-handle></z-resizable-handle>
+    <z-resizable-panel zDefaultSize="75">
       <app-svg-canvas></app-svg-canvas>
-    </div>
-  </z-resizable-panel>
-</z-resizable>
+    </z-resizable-panel>
+  </z-resizable>
+</div>

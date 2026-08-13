@@ -14,6 +14,7 @@ import { DevicesApiService } from '../../../core/services/devices-api.service';
 import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
 import { normalizeDeviceId } from '../../../core/utils/normalize-device-id';
 import { ZardInputComponent } from '../../../shared/components/input';
+import { PreviewService } from '../../../core/services/preview.service';
 import { RecentDevicesService } from '../../../core/services/recent-devices.service';
 import { ChipComponent } from '../../../shared/components/chip';
 
@@ -35,6 +36,7 @@ export class DevicesPanelComponent {
 
   private readonly devicesApi = inject(DevicesApiService);
   private readonly svgCanvas = inject(SvgCanvasService);
+  private readonly preview = inject(PreviewService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchTerm$ = new Subject<string>();
 
@@ -69,6 +71,7 @@ export class DevicesPanelComponent {
   }
 
   selectDevice(device: Device): void {
+    if (this.preview.previewMode()) return;
     this.selectedDeviceId.set(device.id);
     this.svgCanvas.highlightByDeviceId(device.id);
     this.recentDevicesService.addDevice(device);

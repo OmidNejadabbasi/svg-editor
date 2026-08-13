@@ -1,6 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { Device } from '../models/Device';
 import { SvgDeviceBinding } from '../models/svg-device-binding';
 import { normalizeDeviceId } from '../utils/normalize-device-id';
+import { statusToColor } from '../utils/status-to-color';
 
 const DEFAULT_SVG_PATH = 'assets/plant.svg';
 
@@ -23,6 +25,7 @@ export class SvgCanvasService {
 
   private rootSvg: SVGSVGElement | null = null;
   private readonly deviceElementIndex = new Map<string, Element[]>();
+  private readonly originalFills = new Map<Element, string | null>();
 
   get svgRoot(): SVGSVGElement | null {
     return this.rootSvg;
@@ -82,6 +85,53 @@ export class SvgCanvasService {
       return;
     }
     this.setSelectedElement(element);
+  }
+
+  applyStatusColors(devices: Device[]): void {
+    const statusById = new Map<string, string | null>();
+    for (const device of devices) {
+      const id = normalizeDeviceId(device.id);
+      if (!id || statusById.has(id)) {
+        continue;
+      }
+      statusById.set(id, device.status ?? null);
+    }
+
+    for (const binding of this.boundDevices()) {
+      const color = statusToColor(statusById.get(binding.normalizedId));
+      this.paintElement(binding.element, color);
+    }
+  }
+
+  restorePreviewColors(): void {
+    this.originalFills.forEach((fill, element) => {
+      if (fill === null) {
+        element.removeAttribute('fill');
+      } else {
+        element.setAttribute('fill', fill);
+      }
+    });
+    this.originalFills.clear();
+  }
+
+  private paintElement(element: Element, color: string): void {
+    const shapes = element.querySelectorAll('circle, rect, path, ellipse, polygon');
+    const targets =
+      shapes.length > 0
+        ? shapes
+        : element.matches('circle, rect, path, ellipse, polygon')
+          ? [element]
+          : [];
+
+    targets.forEach((node) => {
+      if (!(node instanceof SVGElement)) {
+        return;
+      }
+      if (!this.originalFills.has(node)) {
+        this.originalFills.set(node, node.getAttribute('fill'));
+      }
+      node.setAttribute('fill', color);
+    });
   }
 
   setSelectedElement(element: Element | null) {
@@ -150,6 +200,7 @@ export class SvgCanvasService {
   private resetCanvasState(): void {
     this.clearSelection();
     this.clearDeviceHighlight();
+    this.restorePreviewColors();
     this.deviceElementIndex.clear();
     this.boundDevices.set([]);
     this.rootSvg = null;

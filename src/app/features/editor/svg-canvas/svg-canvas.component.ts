@@ -6,6 +6,7 @@ import {
   inject,
 } from '@angular/core';
 import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
+import { PreviewService } from '../../../core/services/preview.service';
 
 @Component({
   selector: 'app-svg-canvas',
@@ -15,6 +16,7 @@ import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
 })
 export class SvgCanvasComponent implements AfterViewInit {
   private readonly svgCanvas = inject(SvgCanvasService);
+  private readonly preview = inject(PreviewService);
 
   @ViewChild('canvasHost', { static: true }) canvasHost!: ElementRef<HTMLElement>;
 
@@ -36,9 +38,8 @@ export class SvgCanvasComponent implements AfterViewInit {
     }
   }
 
-  onCanvasClick(event:MouseEvent): void {
-    //todo
-    if (!this.loaded()) return;
+  onCanvasClick(event: MouseEvent): void {
+    if (!this.loaded() || this.preview.previewMode()) return;
     this.svgCanvas.selectAt(event.target);
   }
 }

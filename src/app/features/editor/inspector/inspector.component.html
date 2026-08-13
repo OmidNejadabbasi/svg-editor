@@ -1,4 +1,6 @@
-@if (selectedElementAttributes().length > 0) {
+@if (previewMode()) {
+  <p class="mt-6 text-center text-sm text-gray-500">Preview mode — editing disabled</p>
+} @else if (selectedElementAttributes().length > 0) {
   <div class="flex flex-col h-full">
     <h2 class="my-2">Properties</h2>
     <hr class="my-2" />
@@ -12,14 +14,17 @@
             z-input
             class="flex-1"
             [value]="attr.value"
+            [disabled]="previewMode()"
             (input)="updateDraftValue(i, $event)"
           />
         </div>
       }
     </ul>
     <div>
-      <button z-button (click)="save()">Save</button>
-      <button z-button (click)="reset()" zType="outline">Reset</button>
+      <button z-button [zDisabled]="previewMode()" (click)="save()">Save</button>
+      <button z-button [zDisabled]="previewMode()" (click)="reset()" zType="outline">
+        Reset
+      </button>
     </div>
   </div>
 } @else {

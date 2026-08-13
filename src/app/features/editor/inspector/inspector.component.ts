@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { SvgCanvasService } from '../../../core/services/svg-canvas.service';
+import { PreviewService } from '../../../core/services/preview.service';
 import { ZardButtonComponent } from '../../../shared/components/button';
 import { ZardInputComponent } from '../../../shared/components/input';
 
@@ -11,8 +12,10 @@ import { ZardInputComponent } from '../../../shared/components/input';
 })
 export class InspectorComponent {
   private readonly svgCanvas = inject(SvgCanvasService);
+  private readonly preview = inject(PreviewService);
 
   selectedElementAttributes = this.svgCanvas.selectedAttributes;
+  previewMode = this.preview.previewMode;
 
   draftAttributes = signal<{ name: string; value: string }[]>([]);
 
@@ -31,9 +34,11 @@ export class InspectorComponent {
   }
 
   save() {
+    if (this.previewMode()) return;
     this.svgCanvas.updateSelectedItemAttributes(this.draftAttributes());
   }
   reset() {
+    if (this.previewMode()) return;
     this.draftAttributes.set(
       this.svgCanvas.selectedAttributes().map((a) => ({ ...a })),
     );
