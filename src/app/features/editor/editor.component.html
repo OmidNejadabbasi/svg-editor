@@ -5,10 +5,12 @@
       [zType]="previewMode() ? 'default' : 'outline'"
       (click)="togglePreviewMode()"
     >
-      {{ previewMode() ? 'Exit preview' : 'Preview mode' }}
+      {{ previewMode() ? "Exit preview" : "Preview mode" }}
     </button>
     @if (previewMode()) {
-      <span class="text-sm text-gray-500">Editing disabled · refreshes every 5s</span>
+      <span class="text-sm text-gray-500"
+        >Editing disabled · refreshes every 5s</span
+      >
     }
   </div>
 
@@ -18,13 +20,13 @@
         <z-resizable-panel>
           <app-devices-panel></app-devices-panel>
         </z-resizable-panel>
-        <z-resizable-handle></z-resizable-handle>
+        <z-resizable-handle [zWithHandle]="true"></z-resizable-handle>
         <z-resizable-panel>
           <app-inspector></app-inspector>
         </z-resizable-panel>
       </z-resizable>
     </z-resizable-panel>
-    <z-resizable-handle></z-resizable-handle>
+    <z-resizable-handle [zWithHandle]="true"></z-resizable-handle>
     <z-resizable-panel zDefaultSize="75">
       <app-svg-canvas></app-svg-canvas>
     </z-resizable-panel>
