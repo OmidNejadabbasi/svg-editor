@@ -185,4 +185,22 @@ export class SvgCanvasService {
       el.getAttribute('height') === '520'
     );
   }
+
+  updateSelectedItemAttribute(name: string, value: string): void {
+    const selectedElement = this.selectedElement();
+    if (!selectedElement) return;
+    const trimmed = value.trim();
+    if (trimmed === '') {
+      selectedElement.removeAttribute(name);
+    } else {
+      selectedElement.setAttribute(name, trimmed);
+    }
+  }
+  updateSelectedItemAttributes(attributes: { name: string; value: string }[]): void {
+    const selectedElement = this.selectedElement();
+    if (!selectedElement) return;
+    for (const { name, value } of attributes) {
+      this.updateSelectedItemAttribute(name, value);
+    }
+  }
 }

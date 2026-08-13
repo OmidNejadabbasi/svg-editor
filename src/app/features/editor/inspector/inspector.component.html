@@ -1,11 +1,26 @@
 @if (selectedElementAttributes().length > 0) {
-  <div>
-    <h2>Properties</h2>
-    <ul>
-      @for (attr of selectedElementAttributes(); track attr.name) {
-        <li>{{ attr.name }}: {{ attr.value }}</li>
+  <div class="flex flex-col h-full">
+    <h2 class="my-2">Properties</h2>
+    <hr class="my-2" />
+    <ul class="mb-4 mt-2 mx-4 flex-1 overflow-y-auto">
+      @for (attr of draftAttributes(); track attr.name; let i = $index) {
+        <div class="flex gap-2 items-center mb-2">
+          <span class="w-24 text-sm text-gray-500 shrink-0">{{
+            attr.name
+          }}</span>
+          <input
+            z-input
+            class="flex-1"
+            [value]="attr.value"
+            (input)="updateDraftValue(i, $event)"
+          />
+        </div>
       }
     </ul>
+    <div>
+      <button z-button (click)="save()">Save</button>
+      <button z-button (click)="reset()" zType="outline">Reset</button>
+    </div>
   </div>
 } @else {
   <h1 class="text-center text-lg font-bold mt-6">No element is selected</h1>
