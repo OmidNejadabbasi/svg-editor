@@ -7,6 +7,33 @@
     >
       {{ previewMode() ? "Exit preview" : "Preview mode" }}
     </button>
+
+    <button
+      z-button
+      zType="outline"
+      [zDisabled]="!loaded()"
+      (click)="exportSvg()"
+    >
+      Export SVG
+    </button>
+
+    <button
+      z-button
+      zType="outline"
+      [zDisabled]="previewMode()"
+      (click)="openImportDialog()"
+    >
+      Import SVG
+    </button>
+
+    <input
+      #importInput
+      type="file"
+      accept=".svg,image/svg+xml"
+      class="hidden"
+      (change)="onImportSelected($event)"
+    />
+
     @if (previewMode()) {
       <span class="text-sm text-gray-500"
         >Editing disabled · refreshes every 5s</span

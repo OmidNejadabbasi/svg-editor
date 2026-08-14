@@ -24,6 +24,7 @@ export class SvgCanvasService {
   });
 
   private rootSvg: SVGSVGElement | null = null;
+  private canvasHost: HTMLElement | null = null;
   private readonly deviceElementIndex = new Map<string, Element[]>();
   private readonly originalFills = new Map<Element, string | null>();
 
@@ -41,6 +42,7 @@ export class SvgCanvasService {
 
   async loadSvgText(svgText: string, host: HTMLElement): Promise<void> {
     this.loadError.set(null);
+    this.canvasHost = host;
     this.resetCanvasState();
 
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
@@ -64,6 +66,35 @@ export class SvgCanvasService {
     this.rootSvg = svg;
     this.indexDeviceElements();
     this.loaded.set(true);
+  }
+
+  async loadFromFile(file: File): Promise<void> {
+    if (!this.canvasHost) {
+      throw new Error('Canvas is not ready');
+    }
+    await this.loadSvgText(await file.text(), this.canvasHost);
+  }
+
+  exportSvg(filename = 'drawing.svg'): void {
+    if (!this.rootSvg) {
+      return;
+    }
+
+    const clone = this.rootSvg.cloneNode(true) as SVGSVGElement;
+    clone
+      .querySelectorAll('.selected-obj, .highlighted-obj')
+      .forEach((element) => {
+        element.classList.remove('selected-obj', 'highlighted-obj');
+      });
+
+    const svgText = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   getElementsByDeviceId(deviceId: string): readonly Element[] {
